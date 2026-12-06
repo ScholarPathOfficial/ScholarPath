@@ -1,0 +1,5 @@
+import {NextResponse} from "next/server";
+import {adminSupabase} from "@/lib/supabase";
+import {authorize} from "../_auth";
+export async function GET(req:Request){const auth=await authorize(req);if("error" in auth)return auth.error;const {data,error}=await adminSupabase.from("scholarships").select("*").order("created_at",{ascending:false});if(error)return NextResponse.json({error:"Could not load scholarships."},{status:500});return NextResponse.json({scholarships:data||[]});}
+export async function POST(req:Request){const auth=await authorize(req);if("error" in auth)return auth.error;const b=await req.json();if(!b.title||!b.provider||!b.country)return NextResponse.json({error:"Title, provider and country are required."},{status:400});const {error}=await adminSupabase.from("scholarships").insert({title:b.title,provider:b.provider,country:b.country,study_level:b.study_level||"Undergraduate",deadline:b.deadline||null,official_url:b.official_url||null,is_open:true});if(error)return NextResponse.json({error:"Could not save scholarship."},{status:500});return NextResponse.json({ok:true});}
